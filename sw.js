@@ -1,9 +1,9 @@
 // The build assigns a separate, complete cache to every revision and site path.
 const scope=self.registration.scope;
 const prefix='tokyo-owners:'+scope+':';
-const revision='8b6b8a1ec90cef13';
+const revision='181ba7aa378377b6';
 const bucket=prefix+revision;
-const assets={"manifest.webmanifest":"efadcaee46e8fe27e702aa1cb300206f92ad7c6c6a42b0f7676cfb02cc91cf83","icons/180.png":"eefea2e21e243df730f2af92ffc72c3a2d020be0696e1df706b640b4798bb34b","icons/192.png":"2d4967ce849f9fd4f2836c196d83f7eeae32cdd8b1af5130eac7dfd8245ea312","icons/512.png":"33889337761f963f186dec98f5c46e1925c1614ea9112ba6eb5d3f5943eb8e0f","icons/maskable.png":"168055885475a56e5c598133669e0d522ce91e25a4487d3a9366c7e0252b6afa","index.html":"af3e9aff4ba106cc74533dee755f9a4784c2647f75c16ebd538f1c68db387539"};
+const assets={"manifest.webmanifest":"efadcaee46e8fe27e702aa1cb300206f92ad7c6c6a42b0f7676cfb02cc91cf83","icons/180.png":"eefea2e21e243df730f2af92ffc72c3a2d020be0696e1df706b640b4798bb34b","icons/192.png":"2d4967ce849f9fd4f2836c196d83f7eeae32cdd8b1af5130eac7dfd8245ea312","icons/512.png":"33889337761f963f186dec98f5c46e1925c1614ea9112ba6eb5d3f5943eb8e0f","icons/maskable.png":"168055885475a56e5c598133669e0d522ce91e25a4487d3a9366c7e0252b6afa","index.html":"4912b8a40545b7a6594c47f6fb47ca0ea5dc388eabc9911cf25902225e3f65d5"};
 const urls=new Map(Object.keys(assets).map(file=>[new URL(file,scope).href,file]));
 
 async function install(){
