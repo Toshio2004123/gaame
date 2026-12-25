@@ -1,0 +1,125 @@
+#companion{margin-top:auto;padding:16px 0 0;flex:none}
+#pet{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pet-label{background:#fff6de;color:#674737;font-size:.875rem;line-height:1.4;border-radius:16px;position:relative;padding:5px 12px;text-align:center}
+.pet-label:after{content:"";display:block;width:8px;height:8px;position:absolute;left:47%;bottom:-4px;transform:rotate(45deg);background:inherit}
+.kit-scene{position:relative;width:100%;margin-top:2px}
+.kit-targets{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.kit-targets .plain{border-radius:16px;min-width:0;width:100%;height:100%;padding:0}
+.kit-targets .plain:focus-visible{outline:2px solid #9af6d4;outline-offset:0}
+#rail #companion .pet-art,.login-cat .pet-art,.cat-demo .pet-art{width:100%;max-width:none;height:auto;display:block;overflow:visible;pointer-events:none}
+.cat-demo .pet-art{max-width:420px}
+.cat-demo{padding:10px 12px 6px}
+.login-cat{width:clamp(100px,42vw,192px);min-width:0;flex:0 1 auto}
+.login-top .brand{flex:none;white-space:nowrap}
+@media(max-height:685px) and (min-width:851px){
+ .kit-scene{max-width:155px}
+}
+.pet-prefs{margin:0 1px;padding-bottom:3px}
+.pet-prefs .plain{color:#d0e5e7;padding:4px 0;font-size:.875rem;gap:5px}
+.pet-prefs .plain:hover{color:#fff}
+#cat-switch i,.switch{background:#53767c;width:32px;display:block;border-radius:20px;padding:3px}
+#cat-switch i:after,.switch:after{content:"";display:block;border-radius:50%;background:#fff;width:13px;height:13px;transition:transform .2s}
+#cat-switch[aria-checked=true] i,.switch.on{background:#36b99c}
+#cat-switch[aria-checked=true] i:after,.switch.on:after{transform:translateX(13px)}
+
+/* Motion pivots are in each kitten's local SVG units. Never move the tap areas. */
+.pet-art [data-cat=mugi]{--breath:2.7s;--wag:1.75s;--blink:4.8s;--twitch:8.4s;--phase:-1s;--sway:3deg;--jump:-15px}
+.pet-art [data-cat=hachi]{--breath:3.4s;--wag:2.3s;--blink:6.1s;--twitch:10.3s;--phase:-4.5s;--sway:-2deg;--jump:-8px}
+.pet-art [data-cat=mike]{--breath:3.9s;--wag:2.6s;--blink:5.3s;--twitch:7.7s;--phase:-2.3s;--sway:-3deg;--jump:-13px}
+.pet-art .kit-head{transform-origin:0 20px;animation:kitNod var(--breath) var(--phase) ease-in-out infinite alternate}
+.pet-art .kit-body{transform-origin:0 0;animation:kitBreathe var(--breath) var(--phase) ease-in-out infinite alternate}
+.pet-art .kit-ear{transform-origin:-35px -22px;animation:kitTwitch var(--twitch) var(--phase) ease-in-out infinite}
+.pet-art .kit-tail{animation:kitWag var(--wag) var(--phase) ease-in-out infinite alternate}
+.pet-art .kit-blink{transform-origin:0 0;animation:kitBlink var(--blink) var(--phase) infinite}
+.pet-art .kit-gaze{animation:kitWatch 8s var(--phase) ease-in-out infinite}
+.pet-art .kit-star{animation:kitGlint 2.8s ease-in-out infinite alternate}
+.pet-art .kit-star:nth-of-type(even){animation-delay:-2.8s}
+#pet[data-mode=sit] :is(.kit-head,.kit-body,.kit-gaze,.kit-ear){animation:none}
+#pet[hidden] .pet-art *,#pet[hidden] .pet-art{animation:none!important}
+#pet [data-motion=walking] .kit-step{animation:kitAmble 5.8s ease-in-out both}
+#pet [data-motion=walking] .kit-foot{animation:kitStep .82s ease-in-out 7}
+#pet [data-motion=walking] .kit-right{animation-delay:.41s}
+#pet [data-motion=walking] .kit-body{animation:kitLift .41s ease-in-out 14}
+#pet [data-motion=walking] .kit-gaze{animation:kitLook 5.8s ease-in-out}
+#pet [data-motion=stretching] .kit-hop{animation:kitStretch 3.8s ease-in-out}
+#pet [data-motion=stretching] .kit-left{animation:kitReach 3.8s ease-in-out}
+#pet [data-motion=asleep] .kit-hop{animation:kitSnooze 4.3s ease-in-out var(--phase) infinite alternate}
+#pet [data-motion=asleep] .kit-tail{animation-duration:6s}
+#pet [data-motion=asleep] .kit-zz{animation:kitZ 3.8s ease-out var(--phase) infinite}
+#pet [data-motion=asleep] .kit-blink{opacity:0}
+#pet [data-motion=asleep] .kit-closed{opacity:1}
+#pet [data-motion=watching] .kit-head{animation:kitCurious 3.1s ease-in-out}
+#pet [data-motion=watching] .kit-gaze{animation:kitPeek 3.1s ease-in-out}
+#pet[data-mode=walk] [data-motion=delighted] .kit-hop{animation:kitHop .92s ease-out both}
+#pet[data-mode=walk] [data-motion=delighted][data-cat=mugi] .kit-right{animation:kitWave 1.2s ease-in-out}
+#pet[data-mode=walk] [data-motion=delighted][data-cat=hachi] .kit-hop{animation:kitHop 1.18s ease-in-out both}
+#pet[data-mode=walk] [data-motion=delighted][data-cat=mike] .kit-head{animation:kitTilt 1.42s ease-in-out}
+#pet [data-motion=delighted] .kit-heart{animation:kitHeart 1.45s ease-out both}
+#pet [data-motion=delighted] .kit-happy{opacity:1}
+#pet [data-motion=delighted] .kit-blink{opacity:0}
+.pet-art[data-toys~="ball"] .kit-yarn,
+.pet-art[data-toys~="flower"] .kit-flower,
+.pet-art[data-toys~="crown"] .kit-crown{opacity:1}
+.pet-art[data-toys~="crown"] [data-cat=hachi] .kit-heart{translate:24px 2px}
+#pet [data-motion=playing][data-cat=mugi] .kit-right{animation:kitBat 1.33s ease-in-out 3}
+#pet [data-motion=playing][data-cat=mugi] .kit-roll{animation:kitRoll 1.33s ease-in-out 3}
+#pet [data-motion=playing][data-cat=mugi] .kit-gaze{animation:kitFollow 1.33s ease-in-out 3}
+#pet [data-motion=playing][data-cat=mike] .kit-head{animation:kitTilt 3.9s ease-in-out}
+#pet [data-motion=playing][data-cat=mike] .kit-petals{animation:kitBlossom 3.9s ease-in-out}
+#pet [data-motion=playing][data-cat=mike] .kit-happy{opacity:1}
+#pet [data-motion=playing][data-cat=mike] .kit-blink{opacity:0}
+#pet [data-motion=playing][data-cat=hachi] .kit-head{animation:kitBow 1.95s ease-in-out 2}
+#pet [data-motion=playing][data-cat=hachi] .kit-closed{animation:kitBowEyes 1.95s ease-in-out 2}
+#pet [data-motion=playing][data-cat=hachi] .kit-blink{animation:kitBowBlink 1.95s ease-in-out 2}
+@media(prefers-reduced-motion:reduce){
+ .pet-art *{animation:none!important;transition:none!important}
+ #pet [data-motion=delighted] .kit-heart{opacity:1}
+}
+@keyframes kitCurious{20%,55%{transform:translateY(-1px) rotate(-4deg)}75%{transform:rotate(3deg)}}
+@keyframes kitPeek{20%,55%{transform:translate(-1.8px,-2px)}75%{transform:translate(1.5px,-1px)}}
+@keyframes kitBat{15%{transform:translate(-2px,-9px)}35%{transform:translate(7px,-4px) rotate(20deg)}60%{transform:none}}
+@keyframes kitRoll{0%,20%,100%{transform:none}55%{transform:translateX(10px) rotate(48deg)}}
+@keyframes kitFollow{0%,100%{transform:none}20%,70%{transform:translate(1.8px,2px)}}
+@keyframes kitTilt{20%,35%{transform:rotate(-11deg)}60%,74%{transform:rotate(2deg)}}
+@keyframes kitBlossom{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes kitBow{28%,54%{transform:translateY(7px) scaleY(.93)}}
+@keyframes kitBowEyes{0%,10%,75%,100%{opacity:0}23%,57%{opacity:1}}
+@keyframes kitBowBlink{0%,10%,75%,100%{opacity:1}23%,57%{opacity:0}}
+@keyframes kitNod{from{transform:translateY(-1px)}to{transform:translateY(1.5px) rotate(var(--sway))}}
+@keyframes kitBreathe{to{transform:scale(1.015,.96)}}
+@keyframes kitTwitch{0%,71%,81%,100%{transform:none}74%,78%{transform:rotate(8deg)}76%{transform:rotate(-1deg)}}
+@keyframes kitWag{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes kitBlink{0%,64%,68%,94%,100%{transform:none}66%{transform:scaleY(.07)}}
+@keyframes kitWatch{0%,34%,52%,100%{transform:none}40%,46%{transform:translate(-1.4px,-1px)}75%,86%{transform:translate(1.2px,1px)}}
+@keyframes kitGlint{from{opacity:.42}to{opacity:1}}
+@keyframes kitAmble{0%,100%{transform:none}14%,37%{transform:translateX(-6px) scale(.92)}63%,84%{transform:translateX(6px) scale(.92)}}
+@keyframes kitLook{0%,100%{transform:none}5%,30%{transform:translateX(-1.7px)}45%,75%{transform:translateX(1.7px)}}
+@keyframes kitStep{0%,50%,100%{transform:none}25%{transform:translateY(-5px) rotate(9deg)}}
+@keyframes kitLift{50%{transform:translateY(-1px)}}
+@keyframes kitWave{25%,60%{transform:translate(-2px,-12px) rotate(-16deg)}40%,75%{transform:translate(3px,-10px) rotate(12deg)}}
+@keyframes kitStretch{0%,100%{transform:none}41%,64%{transform:scale(1.01,.9)}}
+@keyframes kitReach{0%,100%{transform:none}41%,64%{transform:translate(-4px,3px) scale(1.1)}}
+@keyframes kitSnooze{from{transform:scale(1,.92)}to{transform:scale(1.02,.87)}}
+@keyframes kitZ{0%,100%{opacity:0}0%{transform:translateY(15px)}35%,65%{opacity:1}100%{transform:translate(4px,-2px)}}
+@keyframes kitHop{0%,100%{transform:none}15%{transform:scale(1.025,.93)}38%{transform:translateY(var(--jump))}58%{transform:scale(1.025,.95)}78%{transform:translateY(-3px)}}
+@keyframes kitHeart{0%{opacity:0;transform:scale(.3)}27%,72%{opacity:1}100%{opacity:0;transform:translateY(-11px) scale(1.15)}}
+.kit-growth{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.kit-growth h3,.kit-prize,.kit-modes{display:flex;align-items:center;gap:7px}
+.kit-growth h3{color:var(--teal-dark)}
+.kit-growth .split{flex-wrap:wrap;gap:4px;font-size:.875rem}
+.kit-growth progress{display:block;width:100%;accent-color:var(--teal);height:9px;margin:10px 0 6px}
+.kit-unlocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.kit-unlocks .kit-prize{flex-direction:column;gap:4px;white-space:normal;line-height:1.5;padding:9px 5px;font-size:.89rem}
+.kit-prize b,.kit-prize small{font-size:.875rem}
+.kit-prize span{margin-top:auto;font-size:.875rem}
+.kit-prize:disabled{opacity:1;color:var(--muted);background:#f7f9fa;cursor:default}
+.kit-modes{flex-wrap:wrap;margin-top:9px}
+.kit-growth [aria-pressed=true]{border-color:#60b5a0;color:#08594e;background:#e6f8f0}
+@media(max-width:430px){
+ .kit-unlocks{grid-template-columns:1fr}
+ .kit-unlocks .kit-prize{display:grid;grid-template-columns:18px 1fr auto;gap:0 8px;text-align:left;padding:7px 10px}
+ .kit-prize svg{grid-area:1/1/3/2}
+ .kit-prize small{grid-area:2/2/3/3}
+ .kit-prize span{grid-area:1/3/3/4;margin:auto 0}
+ .kit-modes button{flex:auto}
+}

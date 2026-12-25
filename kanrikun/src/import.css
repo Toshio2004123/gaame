@@ -1,0 +1,36 @@
+/* Employee invitation wizard */
+.bulk-dialog .bulk-upload,.bulk-dialog .bulk-meta,.bulk-dialog .bulk-controls,.bulk-dialog .bulk-notice{display:flex;align-items:center;gap:12px}
+.bulk-dialog .bulk-meta,.bulk-dialog .bulk-upload{flex-wrap:wrap;justify-content:space-between}
+.bulk-dialog .bulk-upload{margin:18px 0 10px;padding:18px 16px;border:1px dashed #8bbbb2;border-radius:12px;background:#f2faf7;color:var(--teal-dark)}
+.bulk-upload>div{flex:1 1 220px}
+.bulk-dialog .bulk-meta small,.bulk-dialog .bulk-upload small,.bulk-dialog .bulk-grid small{font-size:.875rem;white-space:normal}
+.bulk-dialog .bulk-notice{align-items:flex-start;background:#edf7f5;border-radius:10px;padding:12px 14px;margin-top:15px;color:#25534d}
+.bulk-dialog .bulk-notice svg{margin-top:4px}
+.bulk-dialog .bulk-grid{max-height:40dvh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:14px}
+.bulk-grid table{min-width:100%;font-size:.925rem}
+.bulk-grid th{position:sticky;top:0;background:#f3f7f7;z-index:1}
+.bulk-grid :is(th,td){padding:10px 13px}
+.bulk-grid td:not(:last-child){white-space:normal;overflow-wrap:anywhere;min-width:76px}
+.bulk-grid td:last-child{width:1%;text-align:center}
+.bulk-grid td small{display:block;overflow-wrap:anywhere}
+.bulk-grid .bulk-skip{background:#fafbfb;color:var(--muted)}
+.bulk-grid .bulk-skip td:last-child{color:#91542c}
+.bulk-grid .bulk-controls{justify-content:center}
+.bulk-grid input[readonly]{margin-top:6px;max-width:150px}
+#bulk-preview .bulk-grid td:first-child{width:1%;min-width:40px;color:var(--muted)}
+#bulk-export-zone{margin-top:14px}
+#bulk-export-zone .bulk-controls{margin-top:9px}
+#bulk-progress:empty,#bulk-message:empty{display:none}
+@media(max-width:560px){
+ .bulk-dialog .bulk-upload{padding:13px}
+ .bulk-upload>button{width:100%}
+ .bulk-dialog .bulk-meta{gap:6px}
+ .bulk-dialog .bulk-grid{max-height:37dvh}
+ .bulk-grid :is(th,td){padding:9px 7px;font-size:.875rem}
+ .bulk-grid td:not(:last-child){min-width:55px}
+ .bulk-grid .bulk-controls{gap:7px;flex-wrap:wrap}
+ .bulk-grid .bulk-controls .compact{padding:5px 8px}
+ .bulk-dialog .dialog-actions button{padding:8px 10px}
+ #bulk-preview .bulk-grid td:first-child{min-width:29px}
+ .bulk-dialog .bulk-notice{padding:11px 10px;gap:7px}
+}

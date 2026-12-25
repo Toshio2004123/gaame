@@ -1,0 +1,32 @@
+.pill.consult,.notice-mark.consult{color:#855115;background:#fff0c9}
+.taskname .pill.consult{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:1px 7px}
+.notice-mark.resolve{color:#0b6657;background:#d7f9ef}
+.consult-banner,.consult-quote{background:#fff9eb;border:1px solid #efdbac;border-radius:12px;padding:14px 18px;margin-bottom:16px;min-width:0}
+.consult-banner p,.consult-quote p{font-size:1rem;margin:6px 0 4px;overflow:auto;max-height:10rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.consult-banner small,.consult-quote small,.consult-banner p.warning{font-size:.875rem}
+.consult-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.consult-title b{font-size:1rem;overflow-wrap:anywhere;min-width:0}
+.consult-title button{margin-inline-start:auto;color:#72490f;border-color:#dec998}
+#social-consult select{width:100%;max-width:100%;text-overflow:ellipsis}
+.history-event{flex-wrap:wrap}
+.history-event>span{min-width:0}
+.reaction-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px}
+.history-event .reaction-controls{margin-top:0}
+.own .reaction-controls{justify-content:flex-end}
+.reaction-controls .reaction-btn{color:#536e74;font-size:.875rem;line-height:1.5;padding:2px 9px;border:1px solid var(--line);min-height:30px;gap:4px;border-radius:15px;background:#fff}
+.reaction-controls .reaction-btn b{font-size:.87rem}
+.reaction-controls .reaction-btn:hover{background:#f5f9fa;border-color:#aec6c7}
+.reaction-controls .reaction-btn.seen[aria-pressed=true]{color:#056958;background:#e4f6ef;border-color:#87cfbd}
+.reaction-controls .reaction-btn.thanks[aria-pressed=true]{color:#a83a50;background:#fff0ed;border-color:#f1b2b2}
+.reaction-controls .reaction-btn.thanks svg{color:#c95e68}
+.reaction-controls .ico{width:29px;height:29px}
+.reactors+.reactors{margin-top:18px}
+.reactors>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px}
+.reactors .person{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:580px){
+ .consult-banner,.consult-quote{padding:12px}
+ .consult-title{gap:6px}
+ .reaction-controls .reaction-btn{padding:4px 8px;min-height:34px}
+ .history-event{gap:5px}
+ .history-event>.reaction-controls{justify-content:center}
+}

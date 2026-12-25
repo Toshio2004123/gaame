@@ -1,0 +1,9 @@
+{
+  "name": "kanrikun-office",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/build.mjs && node --test --test-isolation=none test/workflow.test.cjs test/planning.test.cjs test/social.test.cjs && node test/views.mjs && node test/worker.mjs && node test/cats.mjs && node test/import.mjs && node test/push.mjs"
+  }
+}
