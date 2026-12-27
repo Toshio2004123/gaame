@@ -71,7 +71,7 @@ async function pushApi(req,env,auth,a){
  await limit(env,req,'device-push',auth.uid,36)
  if(a.op==='off'){
    await Q(db,'DELETE FROM kr_push_devices WHERE session_id=? AND uid=?',auth.token,auth.uid).run()
-   pushScans.delete(db)
+   pushScans.delete(db.source||db)
    return json({enabled:false})
  }
  if(a.op==='key')return json({key:await pushPublicKey(db)})
@@ -89,7 +89,7 @@ async function pushApi(req,env,auth,a){
      cursor_at=excluded.cursor_at,cursor_ids='[]',nonce=excluded.nonce,retry_at=0,last_error=0 RETURNING uid`,
      a.endpoint,now(),Core.id(),auth.token,auth.uid,now(),a.endpoint)
    must(row,'通知の登録状態が変わりました。ログインし直して再度お試しください。',409)
-   pushScans.delete(db)
+   pushScans.delete(db.source||db)
    return json({enabled:true})
  }
  must(a.op==='status'||a.op==='test','通知の操作を確認してください。')
@@ -117,10 +117,10 @@ function pushAdvance(row,notifications,at){
 }
 async function flushPush(env,work,serial){
  const db=env.DB,at=now()
- const prior=pushScans.get(db)
+ const prior=pushScans.get(db.source||db)
  if(work&&serial&&prior?.serial===serial&&prior.until>at)return
  const scan={serial,until:at+5000}
- if(work&&serial)pushScans.set(db,scan)
+ if(work&&serial)pushScans.set(db.source||db,scan)
  const rows=(await Q(db,activePushSQL+' AND d.retry_at<=? ORDER BY d.cursor_at',at,at).all()).results
  if(!rows.length)return
  if(!work||!serial)({work,serial}=await loadWorkspace(db))

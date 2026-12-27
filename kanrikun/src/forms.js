@@ -6,7 +6,7 @@ function fileBadge(f){
 }
 function filePicker(){
  return `<div class="field uploader" id=drop-zone><div class=split><div class=fieldlabel>添付資料・画像 <small id=fcount></small></div>${btn('ファイルを追加','file-add','paper','link plain')}</div>
- <input id=uploadInput type=file multiple hidden><div id=selectedFiles></div><small>複数の資料・画像を添付できます。大容量ファイルはサーバーの制限により送信できない場合があります。</small></div>`
+ <input id=uploadInput type=file multiple hidden><div id=selectedFiles></div><small>1ファイル95 MBまで。複数の資料・画像を添付できます。</small></div>`
 }
 function displayLocalFiles(){
  const list=$('selectedFiles')
@@ -15,7 +15,9 @@ function displayLocalFiles(){
  list.innerHTML=filesToSend.length?filesToSend.map((f,i)=>`<div class=fileline>${fileBadge(f)}<div class=filename>${esc(f.name)}<small>${sizeOf(f.size)}</small></div>${tool('添付を外す','file-remove','close',String(i))}</div>`).join(''):page==='thread'?'':`<button type=button class=drop-target data-act=file-add>${I('paper',18)}ここにドラッグ、またはファイルを選択</button>`
 }
 function addFiles(list){
- filesToSend.push(...Array.from(list));displayLocalFiles()
+ const added=Array.from(list)
+ if(added.some(f=>f.size>95000000))toast('95 MBを超えるファイルは追加できません。分割してお試しください。',5500)
+ filesToSend.push(...added.filter(f=>f.size<=95000000));displayLocalFiles()
  if($('uploadInput'))$('uploadInput').value=''
  if(formState)formState.dirty=true
 }

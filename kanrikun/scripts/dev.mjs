@@ -8,7 +8,7 @@ import {Database,Bucket} from '../test/adapter.mjs'
 const arg=flag=>{const index=process.argv.indexOf(flag);return index>0?process.argv[index+1]:undefined}
 const port=Number(arg('--port')||process.env.PORT||3000)
 const host=arg('--host')||'127.0.0.1'
-const previewCode=process.env.KANRI_PREVIEW_CODE||randomBytes(12).toString('hex')
+const previewCode=process.env.KANRI_PREVIEW_CODE||randomBytes(24).toString('base64url')
 const binding={
  DB:new Database(),BUCKET:new Bucket(),
  KANRI_FIRST_HASH:createHash('sha256').update(previewCode).digest('hex'),

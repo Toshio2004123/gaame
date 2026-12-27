@@ -75,7 +75,7 @@ async function pushDialog(note=''){
  <p>依頼や確認などの新しいお知らせを、このブラウザから受け取れます。通知には業務名・氏名・本文を表示しません。</p>
  <div class="hint-info" id="push-state" role="status">設定を確認しています…</div>
  <p class="hint">ログイン中はサイトを閉じていても通知を受け取れます。ログアウト、ログイン期限の終了、パスワード変更の後は再度オンにしてください。</p>
- <p class="hint">期限の通知はチームがサイトを利用したタイミングで送信されるため、遅れることがあります。サイト内の「お知らせ」もご確認ください。</p>
+ <p class="hint">公開版では5分ごとの定期処理でも期限を確認します。通信状況などで配信が遅れる場合があります。サイト内の「お知らせ」もご確認ください。</p>
  <div id="push-actions" class="dialog-actions"></div></div>`)
  const panel=$('push-panel')
  const sub=!hint&&pushSupported()?await pushSubscription():null

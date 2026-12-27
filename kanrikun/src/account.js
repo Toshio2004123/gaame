@@ -1,7 +1,7 @@
 function account(){
  const u=my()
  const html=`<div class="account-summary row">${avatar(u.id)}<div><h3>${name(u.id)}</h3><small>${esc(u.dept||'部署未設定')} ・ ${u.role==='admin'?'管理者':'一般社員'}</small><p>ログインID　${esc(db.login)}</p></div></div>
- <div class="account-menu stack">${btn('パスワードを変更','passwd','lock','full')}${btn('復旧コードを再発行','backup','history','full')}${btn('アカウントの操作履歴','account-history','list','full')}${btn('端末への通知','push-settings','bell','full')}${btn('代理承認の設定','plan-delegate','people','full')}${btn('猫の設定','settings','paw','full')}${btn('使い方','guide','book','full')}${btn('ログアウト','logout','logout','full')}</div>`
+ <div class="account-menu stack">${canManageUsage()?btn('容量・利用状況','usage','list','full'):''}${btn('パスワードを変更','passwd','lock','full')}${btn('復旧コードを再発行','backup','history','full')}${btn('アカウントの操作履歴','account-history','list','full')}${btn('端末への通知','push-settings','bell','full')}${btn('代理承認の設定','plan-delegate','people','full')}${btn('猫の設定','settings','paw','full')}${btn('使い方','guide','book','full')}${btn('ログアウト','logout','logout','full')}</div>`
  dialog('アカウント',html)
 }
 function catSettings(){
@@ -43,9 +43,9 @@ function pendingInvites(){
 }
 function teamPage(){
  const admin=my().role==='admin'
- const add=admin?btn('操作履歴','account-history','history')+btn('一括招待','bulk-invite','people')+btn('社員を招待','new-user','plus','primary'):''
+ const add=admin?btn('容量・利用状況','usage','list')+btn('操作履歴','account-history','history')+btn('一括招待','bulk-invite','people')+btn('社員を招待','new-user','plus','primary'):''
  return innerTitle(admin?'ユーザー管理':'メンバー',people().length+'人が利用中 ・ 閲覧できる業務のみ集計',btn('業務負荷','plan-tab','list','','load')+btn('引き継ぎ','plan-handover','people')+add)+
- (admin?pendingInvites():'')+
+ (admin?`<div id=capacity-hint>${usageAlert()}</div>`+pendingInvites():'')+
  `<div class="card team-card">
  <div class="split team-filter"><h2>メンバー一覧</h2><input type="search" id="team-search" aria-label="メンバーを検索" placeholder="${admin?'氏名・部署・IDで検索':'氏名・部署で検索'}" value="${esc(teamQuery)}"></div>
  <div class="scroll-table"><table class="member-table"><thead><tr><th>氏名${admin?' / ID':''}</th><th>部署・権限</th><th>完了 / 担当</th><th>完了率</th><th>状態${admin?' / 最終ログイン':''}</th><th>操作</th></tr></thead>
@@ -73,6 +73,7 @@ function filterTeam(){
 function notificationBox(unreadOnly=false){
  const notices=db.notifications.filter(n=>!unreadOnly||!n.read)
  dialog('お知らせ',`<div class="split notice-top"><div class=seg>${btn('すべて','notifications','',!unreadOnly?'selected':'')}${btn('未読','unread','',unreadOnly?'selected':'')}</div>${btn('すべて既読','read-all','check','plain link')}</div>
+ <div id=capacity-notice>${usageAlert()}</div>
  ${btn('端末への通知','push-settings','bell','full')}
  <div class=list-box>${notices.map(n=>`<button type=button class="plain notice ${n.read?'':'is-new'}" data-act=read-one data-id="${n.id}">
  <span class="notice-mark ${n.kind}">${I(n.kind==='overdue'||n.kind==='escalate'?'alert':n.kind==='done'?'check':n.kind==='mention'?'chat':'bell',17)}</span>
@@ -214,7 +215,7 @@ function signIn(view={},forgot=false,login=''){
  Data.listen(null)
  if($('modal').open)hideDialog()
  revision++
- db=null;filesToSend=[];formState=null;chatPicks=[];focusId='';teamQuery='';pickerDone=null
+ forgetUsage();db=null;filesToSend=[];formState=null;chatPicks=[];focusId='';teamQuery='';pickerDone=null
  $('rail').replaceChildren();$('rail').hidden=true
  $('bar').replaceChildren();$('bar').hidden=true
  $('root').className='signed-out'
@@ -223,7 +224,7 @@ function signIn(view={},forgot=false,login=''){
  const reset=!first&&incoming?.kind==='reset',recover=reset||forgot
  const action=recover?'recover':join?'join':'login'
  const title=first?'管理者の初回登録':recover?'パスワードの再設定':join?'招待から登録':'ログイン'
- const notice=first?'お渡しした初回登録コードで、ご自身の管理者アカウントを作成してください。':
+ const notice=first?'公開時に保存した first-code.txt を選択するか、初回登録コードを入力してください。':
  reset?'本人確認済みの社員用リンクです。ご自身のIDと新しいパスワードを入力してください。':
  forgot?'本人用の復旧コードで再設定できます。コードを紛失した社員の方は、社内の管理者に再設定リンクを依頼してください。':
  named?'ご自身でログインIDとパスワードを決めてください。':

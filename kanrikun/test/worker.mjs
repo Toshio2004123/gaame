@@ -172,7 +172,7 @@ async function getSignal(){
 }
 await getSignal()
 const start=Date.now()
-const up=await (await request(owner,'/api/file','テスト画像です',{'x-file-name':encodeURIComponent('見本資料.txt'),'content-type':'text/plain'})).json()
+const up=await (await request(owner,'/api/file','テスト画像です',{'content-length':String(Buffer.byteLength('テスト画像です')),'x-file-name':encodeURIComponent('見本資料.txt'),'content-type':'text/plain'})).json()
 assert(up.id)
 const due=Date.now()+96*3600000
 const make={op:'create',kind:'task',title:'限定の依頼',body:'秘密の内容',notes:'共有メモ',assignees:[user.me],reviewers:[admin.me],access:'people',due,fileIds:[up.id]}

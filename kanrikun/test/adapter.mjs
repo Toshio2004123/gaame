@@ -1,6 +1,6 @@
 // In-memory data bindings for the development script and integration tests.
 import {DatabaseSync} from 'node:sqlite'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 class Statement{
  constructor(db,sql,args=[]){this.db=db;this.sql=sql;this.args=args}
@@ -13,7 +13,7 @@ class Statement{
 export class Database{
  constructor(){
    this.db=new DatabaseSync(':memory:')
-   const sql=['0000_kanrikun','0001_access','0002_push'].map(n=>readFileSync('drizzle/'+n+'.sql','utf8')).join('\n--> statement-breakpoint\n')
+   const sql=readdirSync('drizzle').filter(n=>/^\d+.*\.sql$/.test(n)).sort().map(n=>readFileSync('drizzle/'+n,'utf8')).join('\n--> statement-breakpoint\n')
    for(const stmt of sql.split('--> statement-breakpoint')){
      const text=stmt.trim()
      assert.equal((text.match(/;/g)||[]).length,1)

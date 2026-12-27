@@ -99,18 +99,20 @@ async function change(a,files=[]){
  const sent=await Data.act(a,files,(current,count)=>toast('添付を保存しています　'+current+' / '+count,10000))
  db=sent.view
  revision++
+ if(files.length)checkCapacity(true)
  return sent.result
 }
 function startView(v){
  if(!v.me){signIn(v);return}
  revision++
  if($('modal').open)hideDialog()
- db=v;resetPlanning();focusId='';page='home';mode='list';filter=newFilter()
+ db=v;resetPlanning();forgetUsage();focusId='';page='home';mode='list';filter=newFilter()
  $('screen').replaceChildren()
  $('shade').hidden=true;formState=null;chatPicks=[];filesToSend=[];clearSources()
  $('feedback').classList.remove('shown')
  shell();paint()
  Data.listen(reload)
+ checkCapacity()
  followLink()
 }
 let loading=false
@@ -123,6 +125,7 @@ async function reload(){
   const latest=await Data.load()
   if(v!==revision||!db)return
   if(!latest.me||latest.me!==oldid){startView(latest);return}
+  checkCapacity()
   if(JSON.stringify(db)===JSON.stringify(latest)){
     if(!formState&&Date.now()>=nextDateRefresh)paint(true)
     return
@@ -173,6 +176,7 @@ async function doAction(act,id,b){
  if(act==='forgot'){signIn({},true,$v('loginId'));return}
  if(act==='cancel-join'){if(incoming?.kind!=='work')incoming=null;signIn({});return}
  if(!db)return
+ if(act==='usage'||act==='usage-refresh')return showCapacity()
  if(act.startsWith('bulk-')||act==='reinvite')return doImportAction(act,id,b)
  if(act.startsWith('push-'))return doPushAction(act,id,b)
  if(act.startsWith('plan-'))return doPlanningAction(act,id,b)
@@ -376,16 +380,14 @@ for(const ev of ['dragover','dragleave','drop'])document.addEventListener(ev,e=>
 document.addEventListener('paste',e=>{
  if($('uploadInput')&&!$('modal').open&&e.clipboardData?.files.length){e.preventDefault();addFiles(e.clipboardData.files)}
 })
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){reload();markSeen()}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)markSeen()})
 window.addEventListener('pagehide',()=>{if(formState?.dirty)draftSave(true)})
-window.addEventListener('pageshow',e=>{if(e.persisted)reload()})
 window.addEventListener('hashchange',()=>{
  readLink()
  if(!incoming)return
  if(db)followLink()
  else Data.boot().then(startView).catch(problem)
 })
-setInterval(()=>{if(db&&!document.hidden)reload()},30000)
 Data.boot().then(startView).catch(ex=>{
  $('screen').innerHTML=`<div class="empty card"><h2>読み込めませんでした</h2><p>${esc(cleanError(ex))}</p><button id=again>再読み込み</button></div>`
  $('again').onclick=()=>location.reload()

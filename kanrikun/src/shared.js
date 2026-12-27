@@ -123,7 +123,7 @@ function refreshNav(){
     ${navBtn('nav','team',my().role==='admin'?'ユーザー管理':'メンバー','people',page==='team')}
     ${navBtn('nav','trash','ゴミ箱','trash',page==='trash')}
     </div>`
-  const unread=db.notifications.filter(x=>!x.read).length
+  const unread=db.notifications.filter(x=>!x.read).length+(canManageUsage()&&accountUsage?.level?1:0)
   $('bar').innerHTML=`<div class=row>${tool('メニュー','menu','menu','','mobile-toggle')}<span class=workspace>社内ワークスペース</span><span id="signal" class="signal">${Data.connection()}</span></div>
     <div class="row account">
     ${tool('業務を検索','search','search')}

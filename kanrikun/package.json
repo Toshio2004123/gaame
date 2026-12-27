@@ -4,6 +4,15 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
-    "test": "node scripts/build.mjs && node --test --test-isolation=none test/workflow.test.cjs test/planning.test.cjs test/social.test.cjs && node test/views.mjs && node test/worker.mjs && node test/cats.mjs && node test/import.mjs && node test/push.mjs"
+    "test": "node scripts/build.mjs && node --test --test-isolation=none test/workflow.test.cjs test/planning.test.cjs test/social.test.cjs && node test/views.mjs && node test/worker.mjs && node test/cats.mjs && node test/import.mjs && node test/push.mjs && node test/live-sync.mjs && node test/storage.mjs && node test/cloud-setup.mjs",
+    "cloud:setup": "node scripts/build.mjs && node scripts/cloud-setup.mjs",
+    "test:office": "node scripts/build.mjs && node test/office.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=24.2.0"
   }
 }

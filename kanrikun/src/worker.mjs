@@ -218,31 +218,6 @@ async function join(req,env,a,auth){
  })
  return login(env,member.uid,auth,f.proof,member.backup)
 }
-async function staging(db,env,req,auth){
- let name=''
- try{name=decodeURIComponent(req.headers.get('x-file-name')||'').replace(/[\x00-\x1f\\/]/g,'_').trim()}catch{}
- must(name,'ファイル名を確認してください。')
- const mime=(req.headers.get('content-type')||'application/octet-stream').toLowerCase().split(';')[0]
- const id=Core.id()
- const obj=await env.BUCKET.put('file/'+id,req.body||new Uint8Array(0))
- must(obj,'添付を保存できませんでした。',503)
- try{
-  must(await ticket(db,auth.token),sessionError,401)
-  await Q(db,'INSERT INTO kr_uploads(id,uid,name,mime,bytes,created) VALUES(?,?,?,?,?,?)',id,auth.uid,name,mime,obj.size,now()).run()
- }catch(e){
-  await env.BUCKET.delete('file/'+id)
-  throw e
- }
- return json({id})
-}
-async function cleanup(env){
- const db=env.DB
- const old=(await Q(db,'SELECT id FROM kr_uploads WHERE item IS NULL AND created<? LIMIT 20',now()-24*hours).all()).results
- for(const {id} of old){
-  const orphan=await first(db,'DELETE FROM kr_uploads WHERE id=? AND item IS NULL RETURNING id',id)
-  if(orphan)await env.BUCKET.delete('file/'+id)
- }
-}
 async function download(db,env,auth,id){
  const missing='添付ファイルが見つかりません。'
  const f=await first(db,'SELECT * FROM kr_uploads WHERE id=? AND item IS NOT NULL',id)
@@ -266,7 +241,7 @@ async function attachable(db,uid,ids){
  // One statement per batch chunk. Authorize the file owner again on every transaction retry.
  for(let i=0;i<chosen.length;i+=80){
    const chunk=chosen.slice(i,i+80)
-   const rows=(await Q(db,'SELECT id,name,mime,bytes FROM kr_uploads WHERE uid=? AND item IS NULL AND created>? AND id IN ('+chunk.map(()=>'?').join(',')+')',uid,now()-24*hours,...chunk).all()).results
+   const rows=(await Q(db,"SELECT id,name,mime,bytes FROM kr_uploads WHERE uid=? AND item IS NULL AND phase='ready' AND created>? AND id IN ("+chunk.map(()=>'?').join(',')+')',uid,now()-24*hours,...chunk).all()).results
    const lookup=new Map(rows.map(f=>[f.id,f]))
    for(const id of chunk){
     const row=lookup.get(id)
@@ -429,7 +404,7 @@ async function accountHistory(db,auth){
  return json({history:rows.results})
 }
 // Stream a change hint, never a global sequence number or another user's data.
-function events(db,auth,req,after){
+function events(db,auth,req,onEnd){
  let stopped=false,wake,timer
  const halt=()=>{stopped=true;clearTimeout(timer);wake?.()}
  req.signal?.addEventListener('abort',halt,{once:true})
@@ -439,21 +414,22 @@ function events(db,auth,req,after){
     try{
      send('retry: 1500\n\n')
      let seen='',previous=req.headers.get('last-event-id')||''
-     for(let n=0;n<18&&!stopped;n++){
+     for(let n=0;n<15&&!stopped;n++){
        const current=await ticket(db,auth.token)
        if(!current){send('event: logout\ndata: expired\n\n');break}
-       const serial=current.serial+'-'+Math.floor(now()/15000)
+       const serial=current.serial
        if(seen!==serial){
-         const next=await hash(JSON.stringify(await snapshot(db,auth.uid,after)))
+         const next=await hash(JSON.stringify(await snapshot(db,auth.uid)))
          if(next!==previous){send('id: '+next+'\ndata: update\n\n');previous=next}
          seen=serial
        }
        send('event: pulse\ndata: ok\n\n')
-       if(n<17)await new Promise(resolve=>{wake=resolve;timer=setTimeout(resolve,2000)})
+       if(n<14&&!stopped)await new Promise(resolve=>{wake=resolve;timer=setTimeout(resolve,4000)})
      }
     }catch{send('event: reconnect\ndata: refresh\n\n')}
     finally{
       req.signal?.removeEventListener('abort',halt)
+      onEnd?.()
       if(!stopped)controller.close()
     }
   },
@@ -479,17 +455,16 @@ async function serve(req,env,ctx){
  }
  const after=(work,serial)=>ctx?.waitUntil?.(flushPush(env,work,serial).catch(()=>{}))
  const auth=await session(req,db)
+ if(auth)env.verifiedUser?.()
  const requestedBy=req.headers.get('x-kanri-user')
  if(post&&requestedBy&&auth?.uid!==requestedBy)fail('別の画面でログイン状態が変わりました。画面を更新してください。',401)
  if(!post&&path==='/api/view'){
    if(!auth)return json({auth:false,setup:!(await first(db,'SELECT 1 AS ready FROM kr_head WHERE id=1'))})
-   return json(await snapshot(db,auth.uid,after))
+   return json(await snapshot(db,auth.uid))
  }
  if(post&&path==='/api/file'){
    must(auth,sessionError,401)
-   const response=await staging(db,env,req,auth)
-   ctx.waitUntil(cleanup(env).catch(()=>{}))
-   return response
+   return staging(db,env,req,auth)
  }
  let a={}
  if(post){
@@ -515,7 +490,11 @@ async function serve(req,env,ctx){
    return json({ok:true},200,{'Set-Cookie':cookie('',0)})
  }
  must(auth,sessionError,401)
- if(!post&&path==='/api/events')return events(db,auth,req,after)
+ if(!post&&path==='/api/usage'){
+   adminOnly((await loadWorkspace(db)).work,auth)
+   return json(await usageOverview(db,env))
+ }
+ if(!post&&path==='/api/events')return events(db,auth,req,env.finishUsage)
  if(!post&&/^\/api\/file\/[0-9a-f]{32}$/.test(path))return download(db,env,auth,path.split('/').at(-1))
  if(post&&path==='/api/push')return pushApi(req,env,auth,a)
  if(post&&path==='/api/mutate')return mutate(env,auth,a,after)
@@ -525,13 +504,25 @@ async function serve(req,env,ctx){
  if(!post&&path==='/api/account-history')return accountHistory(db,auth)
  fail('この操作は利用できません。',404)
 }
-export default {
- async fetch(request,env,ctx){
-  try{return await serve(request,env,ctx)}
-  catch(e){
+
+async function handleRequest(request,env,ctx){
+  let accounting,stream=false
+  try{
+   const path=new URL(request.url).pathname
+   // Do not spend a D1 write on arbitrary unauthenticated requests.
+   if(path.startsWith('/api/')&&request.headers.get('cookie')?.includes(cookieKey+'='))accounting=measuredEnv(env,ctx)
+   const res=await serve(request,accounting?.scope||env,accounting?.wrap||ctx)
+   stream=res.headers.get('content-type')?.startsWith('text/event-stream')
+   return res
+  }catch(e){
     if(e.kind==='app')return json({error:e.message},e.status)
     console.error('Workspace operation failed',e.name,/D1/.test(e.message)?'database':/R2/.test(e.message)?'storage':'application')
     return json({error:'処理を完了できませんでした。再読み込みしてからやり直してください。'},503)
+  }finally{
+    if(!stream)accounting?.finishUsage()
   }
  }
+export default {
+ fetch:handleRequest,
+ async scheduled(_event,env,ctx){await background(env,ctx)}
 }

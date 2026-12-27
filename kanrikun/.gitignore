@@ -8,3 +8,8 @@ hosting.json
 *.sqlite*
 *.db
 *.log
+/.kanri-local/
+/.kanri-*.json
+/.wrangler/
+/.mf/
+/wrangler.local.jsonc

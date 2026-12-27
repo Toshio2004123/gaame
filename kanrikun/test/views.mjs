@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'
 
 // Exercise the application's own render functions and event handlers with inert element doubles.
 // No browser, hosted credentials, network or production workspace is used in this test.
-const code=['social','core','icons','live','cat','shared','board','forms','thread','account','planning','import','push','app'].map(file=>readFileSync('src/'+file+'.js','utf8')).join('\n')
+const code=['social','core','icons','live','cat','shared','board','forms','thread','account','usage','planning','import','push','app'].map(file=>readFileSync('src/'+file+'.js','utf8')).join('\n')
 const node=()=>({
  innerHTML:'',textContent:'',hidden:false,open:false,value:'',classList:{add(){},remove(){}},
  close(){this.open=false},showModal(){this.open=true},attributes:{},setAttribute(k,v){this.attributes[k]=String(v)},focus(){},
@@ -115,6 +115,18 @@ assert.match($('bar').innerHTML,/アカウント設定/)
 assert(!screen().includes('/example'))
 go('team')
 assert.match(screen(),/登録待ちの社員/)
+assert.match(screen(),/容量・利用状況/)
+assert(canManageUsage())
+const panel=capacityPanel({
+ level:80,asOf:Date.now(),reset:Date.now()+1000,job:0,
+ actual:{requests:1,readRows:10,writtenRows:3,dbBytes:500},
+ limits:{requests:100000,readRows:5000000,writtenRows:100000,dbBytes:500000000},
+ storage:{level:80,used:7200000000,cap:9000000000,maxFile:95000000,files:83}
+})
+assert.match(panel,/残り 1\.8 GB/)
+assert.match(panel,/0\.1%未満/)
+assert.match(panel,/添付の保存上限の80%/)
+assert.match(panel,/実行記録なし/)
 assert.match(screen(),/staff02/)
 assert.match(screen(),/PW再設定/)
 assert.equal((screen().match(/data-act="reset-link"/g)||[]).length,1)
@@ -186,6 +198,9 @@ assert(reportForm(workItem).includes('成果物提出'))
 formState=null
 account()
 assert.match(modal(),/復旧コードを再発行/)
+assert(!canManageUsage())
+assert.doesNotMatch(modal()+screen(),/容量・利用状況/)
+assert.equal(await loadCapacity(true),null)
 catSettings()
 assert.match(modal(),/非表示/)
 for(const who of ['むぎ','ハチ','みけ'])assert(modal().includes(who))

@@ -15,7 +15,7 @@ function planningFields(kind,x,editing){
  return `<div class=plan-fields>${field('想定工数',input('estimate','担当者1人あたりの想定時間',x?.estimate||'',false,'number','step="0.01" min="0" max="1000000" placeholder="例　1.5"'),false,'時間 / 人')}
  ${canRepeat?field('繰り返し',select('frequency','繰り返し',[['','なし'],...Object.entries(frequencies)],r?.freq||'')):''}</div>
  ${canRepeat?`<div id="period-row" ${r?'':'hidden'}>${field('繰り返しの終了日',input('period-end','終了日',localDay(r?.until),false,'date'),false,'空欄で無期限')}
- <p class=hint>設定した日時を基準に、期限をずらして作成します。宛先と公開範囲を引き継ぎ、添付や履歴、子業務は含めません。全員が閉じている間の分は、次にサイトを開いたときに作成します。</p></div>`:''}`
+ <p class=hint>設定した日時を基準に、期限をずらして作成します。宛先と公開範囲を引き継ぎ、添付や履歴、子業務は含めません。公開版は定期処理または次回のアクセス時に作成します。</p></div>`:''}`
 }
 function planFormData(){
  const out={}
