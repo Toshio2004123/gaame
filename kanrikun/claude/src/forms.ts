@@ -4,6 +4,7 @@ import type { FormKind } from '../../teams/src/component/gateway';
 import { dayKey, formatDateTime, formatTime } from '../../teams/src/component/rules';
 import { KINDS } from '../../teams/src/component/spec';
 import type { IProfile } from './platform';
+import { save as saveFile } from './save';
 import { FILE_LIMIT, TEXT_LIMIT, type IComment, type IEdit, type IFile, type IRecord, type Store } from './store';
 
 export interface IFormDraft { form: FormKind; id?: number; values: Record<string, string> }
@@ -147,7 +148,7 @@ export class Forms {
     };
     drawFiles();
     const picker = h('input', {
-      type: 'file', multiple: true, accept: ACCEPT, class: 'kr-field',
+      type: 'file', multiple: true, accept: this._store.local ? undefined : ACCEPT, class: 'kr-field',
       onchange: () => { added.push(...Array.from(picker.files ?? [])); picker.value = ''; drawFiles(); }
     }) as HTMLInputElement;
 
@@ -221,11 +222,13 @@ export class Forms {
       h('div', { class: 'kr-pair' }, field('担当者', owner), field('提出期限（日本時間）', submitDue)),
       h('div', { class: 'kr-pair' }, field('確認者', reviewer), field('確認期限（日本時間）', reviewDue)),
       h('fieldset', { class: 'kr-set' }, h('legend', { class: 'kr-label' }, 'CC'), ccBox),
-      field('候補にいない人を探す', search, '候補には、このページを開いたことのある人が出ます。選んでも閲覧権限は付かず、通知も届きません。'), found,
+      ...(this._store.local ? [h('p', { class: 'kr-hint' }, '候補の人は、画面の一番上の「人を追加」で登録します。')] : [
+        field('候補にいない人を探す', search, '候補には、このページを開いたことのある人が出ます。選んでも閲覧権限は付かず、通知も届きません。'), found]),
       h('details', { open: TEXTS.slice(1).some(([key]) => areas.get(key)!.value) }, h('summary', {}, '備考'),
         h('div', { class: 'kr-form' }, ...TEXTS.slice(1).map(([key, label]) => field(label, areas.get(key)!)))),
       h('fieldset', { class: 'kr-set' }, h('legend', { class: 'kr-label' }, '添付'), files, this._store.canAttach
-        ? h('label', {}, h('span', { class: 'kr-hint' }, '画像、PDF、動画（MP4・WebM）、CSV、テキスト。1件32MBまで。Excel・Word・PowerPoint は PDF にしてください。'), picker)
+        ? h('label', {}, h('span', { class: 'kr-hint' }, this._store.local ? '添付もこのブラウザの中に保存します。'
+          : '画像、PDF、動画（MP4・WebM）、CSV、テキスト。1件32MBまで。Excel・Word・PowerPoint は PDF にしてください。'), picker)
         : h('p', { class: 'kr-hint' }, '現在の権限では添付を追加できません。')),
       h('div', { class: 'kr-buttons' }, save, record && remove)) as HTMLFormElement;
     body.replaceChildren(message, form);
@@ -272,7 +275,13 @@ export class Forms {
     body.replaceChildren(message,
       h('section', {}, h('h3', { class: 'kr-label' }, '添付'), record.files.length
         ? h('ul', { class: 'kr-files' }, ...record.files.map(file => h('li', {},
-          h('a', { href: `/_blob/${encodeURIComponent(file.id)}`, target: '_blank', rel: 'noopener' }, file.name), h('span', { class: 'kr-hint' }, sizeOf(file.size)))))
+          h('a', {
+            href: this._store.local ? '#' : `/_blob/${encodeURIComponent(file.id)}`, target: '_blank', rel: 'noopener',
+            onclick: this._store.local ? event => {
+              event.preventDefault();
+              this._store.readFile(file.id).then(blob => saveFile(blob, file.name)).catch(error => show(messageOf(error)));
+            } : undefined
+          }, file.name), h('span', { class: 'kr-hint' }, sizeOf(file.size)))))
         : h('p', { class: 'kr-hint' }, '添付はありません。「業務を編集」から追加できます。')),
       h('section', {}, h('h3', { class: 'kr-label' }, 'コメント'), list),
       h('form', { class: 'kr-form', onsubmit: event => { event.preventDefault(); post().catch(failed); } },

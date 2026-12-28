@@ -1,0 +1,25 @@
+<style>
+#bar{max-width:1280px;margin:0 auto;box-sizing:border-box;padding:10px 12px;font:14px/1.6 "Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;color:#17293a}
+body:has(#app[data-theme=dark]) #bar{color:#e8eff5}
+#bar p{margin:0 0 6px}
+#bar form,#tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#bar label{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:600}
+#bar button,#bar select,#bar input{min-height:44px;max-width:100%;box-sizing:border-box;padding:6px 12px;border:1px solid #9aabb9;border-radius:8px;background:#fff;color:#17293a;font:inherit;font-size:16px}
+#bar button{cursor:pointer;font-size:14px}
+#bar [hidden]{display:none!important}
+#notice{font-weight:700}
+#notice:empty{display:none}
+</style>
+<div id="bar">
+<p id="notice" role="alert">読み込んでいます。表示が変わらない場合は、ファイルを保存してから Chrome、Edge などのブラウザで開いてください。</p>
+<form id="join" hidden><label>名前<input id="name" type="text" maxlength="60" autocomplete="name" required></label><button>登録</button><button type="button" id="cancel">やめる</button></form>
+<div id="tools" hidden>
+<label>操作する人<select id="who"></select></label>
+<button type="button" id="invite">人を追加</button>
+<button type="button" id="export">データを書き出す</button>
+<button type="button" id="import">データを読み込む</button>
+<input type="file" id="backup" accept=".json,application/json" hidden>
+</div>
+<div id="confirm" hidden><p>読み込むと、このブラウザにある今の業務はすべて置き換わります。</p><button type="button" id="replace">置き換える</button> <button type="button" id="keep">やめる</button></div>
+</div>
+<div id="app"></div>

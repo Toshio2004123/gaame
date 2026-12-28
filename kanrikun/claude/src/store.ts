@@ -70,7 +70,8 @@ export class Store implements IGateway {
   private readonly _numbers = new Map<string, number>();
   private readonly _holder = crypto.randomUUID();
 
-  public constructor(private readonly _claude: IClaude) {}
+  /** local は、開いた人のブラウザだけに保存する配布用HTMLかどうか。 */
+  public constructor(private readonly _claude: IClaude, public readonly local: boolean = false) {}
 
   public get me(): IProfile { return this._me; }
   public get canAttach(): boolean { return !!this._assets; }
@@ -188,6 +189,12 @@ export class Store implements IGateway {
           : code === 'quota_or_state' ? '添付の保存容量を超えました。' : '時間を置いてからもう一度お試しください。';
       throw new GatewayError('other', `「${file.name}」を添付できませんでした。${reason}`);
     }
+  }
+
+  public async readFile(id: string): Promise<Blob> {
+    const blob = await this._assets?.read?.(id);
+    if (!blob) throw new GatewayError('missing', '添付ファイルが見つかりません。');
+    return blob;
   }
 
   /** どの業務からも参照しなくなった添付を消す。消せなくても業務の保存には影響させない。 */

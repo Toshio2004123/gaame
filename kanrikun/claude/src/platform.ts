@@ -24,6 +24,8 @@ export interface IUser {
 export interface IAssets {
   upload(blob: Blob, options: { type?: string }): Promise<{ id: string }>;
   delete(id: string): Promise<unknown>;
+  /** 配布用HTMLだけにある。Claude では /_blob/ のURLで開く。 */
+  read?(id: string): Promise<Blob | undefined>;
 }
 export interface IClaude {
   use(name: 'db'): Promise<IDb | null>;
