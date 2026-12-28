@@ -1,6 +1,6 @@
 // 専用画面。基本設計書 第3～6章の表示と操作を担当する。
 import { h, icon, type Child } from './dom';
-import { Gateway, GatewayError } from './gateway';
+import { GatewayError, type FormKind, type IGateway } from './gateway';
 import * as rules from './rules';
 import { LIST_TITLE, MAX_ITEMS, REFRESH_MS, type IPerson, type ISnapshot, type ITask } from './spec';
 import { styles } from './styles';
@@ -29,6 +29,17 @@ export interface IAppOptions {
   /** サイトでリストを作成できる人か。 */
   canManageLists: boolean;
   now?: () => number;
+  /**
+   * 項目フォームを画面内で開く。省略すると Lists のフォームを別のタブで開く。
+   * 保存したら利用者に伝える文を、保存しなければ undefined を返す。
+   */
+  openForm?: (form: FormKind, id?: number) => Promise<string | undefined>;
+}
+
+/** 保存していない詳細画面の入力。 */
+export interface IDraft {
+  id: number;
+  input: rules.ITaskInput;
 }
 
 interface IDetail {
@@ -81,7 +92,7 @@ export class KanrikunApp {
 
   public constructor(
     private readonly _root: HTMLElement,
-    private readonly _gateway: Gateway,
+    private readonly _gateway: IGateway,
     private readonly _options: IAppOptions
   ) {
     this._now = _options.now ?? Date.now;
@@ -134,6 +145,23 @@ export class KanrikunApp {
     this._root.classList.remove('kr');
   }
 
+  /** 保存先で変更があったときなど、次の自動更新を待たずに取得する。 */
+  public refresh(): void {
+    if (!document.hidden) this._refresh();
+  }
+
+  public draft(): IDraft | undefined {
+    const detail: IDetail | undefined = this._detail;
+    return detail && this._isDirty(detail) ? { id: detail.task.id, input: this._input(detail) } : undefined;
+  }
+
+  /** 控えておいた入力を添えて、業務を開き直す。 */
+  public async restore({ id, input }: IDraft): Promise<void> {
+    await this._reload();
+    const task: ITask | undefined = this._snapshot?.tasks.find(item => item.id === id);
+    if (task && !this._detail) this._open(task, input);
+  }
+
   // ---- 取得 ----
 
   private readonly _refresh = (): void => {
@@ -164,6 +192,12 @@ export class KanrikunApp {
     }
     this._setLoading(false);
     this._schedule(wait);
+  }
+
+  /** 進行中の取得は古い可能性があるので、新しく取得し直す。 */
+  private _reload(): Promise<void> {
+    this._setLoading(false);
+    return this._load();
   }
 
   /** 取得に失敗したら、以前の一覧・詳細・通知を消す。 */
@@ -214,10 +248,9 @@ export class KanrikunApp {
     this._renderNotices();
     this._keepFocus(this._links, () => {
       const list: string | undefined = ready ? this._gateway.listUrl : undefined;
-      const add: string | undefined = ready ? this._gateway.formUrl('new') : undefined;
       this._links.replaceChildren(...[
         list && this._link(list, 'open', 'Lists', '', 'link-list'),
-        add && this._link(add, 'plus', '業務を追加', 'kr-primary', 'link-add')
+        ready && this._formLink('new', 'plus', '業務を追加', 'kr-primary', 'link-add')
       ].filter(Boolean) as Node[]);
     });
     this._keepFocus(this._tabs, () => this._tabs.replaceChildren(...VIEWS.map(([view, label, name]) => h('button', {
@@ -270,7 +303,7 @@ export class KanrikunApp {
     if (snapshot.partial) {
       warnings.push(h('div', { class: 'kr-banner', role: 'status' },
         `業務が${MAX_ITEMS}件を超えたため、更新が新しい${MAX_ITEMS}件だけを表示しています。検索・集計・カレンダー・通知もこの範囲に限ります。`,
-        h('a', { href: this._gateway.listUrl, target: '_blank', rel: 'noopener' }, 'Lists で全件を確認')));
+        this._gateway.listUrl !== undefined && h('a', { href: this._gateway.listUrl, target: '_blank', rel: 'noopener' }, 'Lists で全件を確認')));
     }
     if (snapshot.invalid.length) {
       warnings.push(h('div', { class: 'kr-banner', 'data-kind': 'error', role: 'status' },
@@ -291,6 +324,23 @@ export class KanrikunApp {
 
   private _link(url: string, name: string, label: string, extra: string, focus?: string): HTMLElement {
     return h('a', { class: `kr-button ${extra}`, href: url, target: '_blank', rel: 'noopener', 'data-focus': focus }, icon(name), label);
+  }
+
+  private _formLink(form: FormKind, name: string, label: string, extra: string, focus?: string, id?: number): HTMLElement {
+    const open: IAppOptions['openForm'] = this._options.openForm;
+    if (!open) return this._link(this._gateway.formUrl(form, id)!, name, label, extra, focus);
+    return h('button', {
+      class: `kr-button ${extra}`, type: 'button', 'data-focus': focus,
+      onclick: () => { this._runForm(open(form, id), id).catch(error => this._showFailure(error)); }
+    }, icon(name), label);
+  }
+
+  private async _runForm(form: Promise<string | undefined>, id?: number): Promise<void> {
+    const message: string | undefined = await form;
+    if (!message || this._disposed) return;
+    this._notify(message);
+    const detail: IDetail | undefined = this._detail;
+    await (detail && detail.task.id === id ? this._reopen(detail) : this._reload());
   }
 
   private _notify(message: string): void {
@@ -516,8 +566,8 @@ export class KanrikunApp {
         actions.includes('return') && h('p', { class: 'kr-hint' }, '差し戻す場合は、先に「添付・コメント」で理由を伝えてください。'),
         buttons.length > 0 && h('div', { class: 'kr-buttons' }, ...buttons),
         h('div', { class: 'kr-buttons' },
-          this._link(this._gateway.formUrl('edit', task.id)!, 'open', '業務を編集', ''),
-          this._link(this._gateway.formUrl('view', task.id)!, 'clip', '添付・コメント', '')))) as HTMLDialogElement;
+          this._formLink('edit', 'open', '業務を編集', '', undefined, task.id),
+          this._formLink('view', 'clip', '添付・コメント', '', undefined, task.id)))) as HTMLDialogElement;
     dialog.addEventListener('cancel', event => { event.preventDefault(); this._requestClose(); });
 
     this._detail = { task, dialog, message, stale: false, ...(editing ? { progress, report } : {}) };
@@ -580,9 +630,7 @@ export class KanrikunApp {
   private async _reopen(detail: IDetail): Promise<void> {
     const previous: rules.ITaskInput | undefined = this._isDirty(detail) ? this._input(detail) : undefined;
     this._closeDetail();
-    // 進行中の取得は古い可能性があるので、新しく取得し直す。
-    this._setLoading(false);
-    await this._load();
+    await this._reload();
     const latest: ITask | undefined = this._snapshot?.tasks.find(task => task.id === detail.task.id);
     if (latest && !this._detail) this._open(latest, previous);
   }

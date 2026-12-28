@@ -2,7 +2,7 @@
 
 業務の依頼、進捗共有、成果物の提出・承認、業務ごとのチャットをブラウザで行えるアプリです。
 
-このフォルダは Cloudflare で動かす版です。Microsoft 365 の Teams と Lists で動かす版は [teams フォルダ](teams/README.md)にあります。2つの版の間でデータは共有しません。
+このフォルダは Cloudflare で動かす版です。Microsoft 365 の Teams と Lists で動かす版は [teams フォルダ](teams/README.md)にあります。Claude のページで動かす版は [claude フォルダ](claude/README.md)にあります。版の間でデータは共有しません。
 
 ## 初めて利用する方へ
 

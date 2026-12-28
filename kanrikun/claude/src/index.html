@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>かんりくん</title>
+<meta name="claude:search" content="業務の依頼、進捗、提出、確認を共有する業務管理アプリ。業務を登録し、担当者と確認者、期限を決め、差戻しや完了まで記録する。一覧、担当者別の集計、カレンダー、期限の通知、添付、コメントがある。タスク管理、進捗管理。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#eef1f4}
+body:has(#app[data-theme=dark]){background:#111c26}
+#app{max-width:1280px;margin:0 auto;min-height:100vh}
+.kr input.kr-field.kr-wide{width:100%}
+.kr-files,.kr-comments{list-style:none}
+.kr input[type=file].kr-field{width:100%}
+.kr input[type=datetime-local]{min-height:46px;-webkit-appearance:none;appearance:none}
+.kr-form>*,.kr-pair>*{min-width:0}
+.kr-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kr-set{margin:0;padding:0;border:0;min-width:0}
+.kr-set legend{padding:0}
+.kr-checks{display:flex;flex-wrap:wrap;gap:0 18px}
+.kr-checks label{display:flex;align-items:center;gap:8px;min-height:44px}
+.kr-checks input{width:20px;height:20px}
+.kr textarea.kr-field[rows="2"]{min-height:64px}
+.kr summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}
+.kr-files li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.kr-files li>:first-child{min-width:0}
+.kr-files a{color:var(--accent);font-weight:600;line-height:32px}
+.kr-comments{display:grid;gap:12px}
+.kr-banner>div{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="main.js"></script>
+</body>
+</html>

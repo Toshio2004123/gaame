@@ -318,3 +318,6 @@ export class Gateway {
     }
   }
 }
+
+/** 画面が使う保存先の機能。Lists 以外の保存先もこの形に合わせる。 */
+export type IGateway = Pick<Gateway, 'discover' | 'create' | 'load' | 'update' | 'formUrl' | 'listUrl' | 'reportLimit'>;
