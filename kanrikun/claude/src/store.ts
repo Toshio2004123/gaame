@@ -70,8 +70,8 @@ export class Store implements IGateway {
   private readonly _numbers = new Map<string, number>();
   private readonly _holder = crypto.randomUUID();
 
-  /** local は、開いた人のブラウザだけに保存する配布用HTMLかどうか。 */
-  public constructor(private readonly _claude: IClaude, public readonly local: boolean = false) {}
+  /** shared は、共有フォルダに保存する配布用HTMLかどうか。 */
+  public constructor(private readonly _claude: IClaude, public readonly shared: boolean = false) {}
 
   public get me(): IProfile { return this._me; }
   public get canAttach(): boolean { return !!this._assets; }

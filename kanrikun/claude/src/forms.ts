@@ -148,7 +148,7 @@ export class Forms {
     };
     drawFiles();
     const picker = h('input', {
-      type: 'file', multiple: true, accept: this._store.local ? undefined : ACCEPT, class: 'kr-field',
+      type: 'file', multiple: true, accept: this._store.shared ? undefined : ACCEPT, class: 'kr-field',
       onchange: () => { added.push(...Array.from(picker.files ?? [])); picker.value = ''; drawFiles(); }
     }) as HTMLInputElement;
 
@@ -222,12 +222,12 @@ export class Forms {
       h('div', { class: 'kr-pair' }, field('担当者', owner), field('提出期限（日本時間）', submitDue)),
       h('div', { class: 'kr-pair' }, field('確認者', reviewer), field('確認期限（日本時間）', reviewDue)),
       h('fieldset', { class: 'kr-set' }, h('legend', { class: 'kr-label' }, 'CC'), ccBox),
-      ...(this._store.local ? [h('p', { class: 'kr-hint' }, '候補の人は、画面の一番上の「人を追加」で登録します。')] : [
+      ...(this._store.shared ? [h('p', { class: 'kr-hint' }, '候補の人は、画面の一番上の「人を追加」で登録します。')] : [
         field('候補にいない人を探す', search, '候補には、このページを開いたことのある人が出ます。選んでも閲覧権限は付かず、通知も届きません。'), found]),
       h('details', { open: TEXTS.slice(1).some(([key]) => areas.get(key)!.value) }, h('summary', {}, '備考'),
         h('div', { class: 'kr-form' }, ...TEXTS.slice(1).map(([key, label]) => field(label, areas.get(key)!)))),
       h('fieldset', { class: 'kr-set' }, h('legend', { class: 'kr-label' }, '添付'), files, this._store.canAttach
-        ? h('label', {}, h('span', { class: 'kr-hint' }, this._store.local ? '添付もこのブラウザの中に保存します。'
+        ? h('label', {}, h('span', { class: 'kr-hint' }, this._store.shared ? '添付も共有フォルダに保存します。'
           : '画像、PDF、動画（MP4・WebM）、CSV、テキスト。1件32MBまで。Excel・Word・PowerPoint は PDF にしてください。'), picker)
         : h('p', { class: 'kr-hint' }, '現在の権限では添付を追加できません。')),
       h('div', { class: 'kr-buttons' }, save, record && remove)) as HTMLFormElement;
@@ -276,8 +276,8 @@ export class Forms {
       h('section', {}, h('h3', { class: 'kr-label' }, '添付'), record.files.length
         ? h('ul', { class: 'kr-files' }, ...record.files.map(file => h('li', {},
           h('a', {
-            href: this._store.local ? '#' : `/_blob/${encodeURIComponent(file.id)}`, target: '_blank', rel: 'noopener',
-            onclick: this._store.local ? event => {
+            href: this._store.shared ? '#' : `/_blob/${encodeURIComponent(file.id)}`, target: '_blank', rel: 'noopener',
+            onclick: this._store.shared ? event => {
               event.preventDefault();
               this._store.readFile(file.id).then(blob => saveFile(blob, file.name)).catch(error => show(messageOf(error)));
             } : undefined

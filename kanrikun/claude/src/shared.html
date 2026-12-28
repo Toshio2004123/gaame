@@ -1,0 +1,37 @@
+<style>
+#bar{max-width:1280px;margin:0 auto;box-sizing:border-box;padding:10px 12px;font:14px/1.6 "Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;color:#17293a}
+body:has(#app[data-theme=dark]) #bar{color:#e8eff5}
+#bar p,#bar ol{margin:0 0 8px}
+#bar form,#tools,#connect .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#connect{max-width:680px;margin:24px auto}
+#connect h1{margin:0 0 8px;font-size:22px}
+#connect .row{margin-top:12px}
+#bar label{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:600}
+#bar button,#bar select,#bar input{min-height:44px;max-width:100%;box-sizing:border-box;padding:6px 12px;border:1px solid #9aabb9;border-radius:8px;background:#fff;color:#17293a;font:inherit;font-size:16px}
+#bar button{cursor:pointer;font-size:14px}
+#bar button.main{border-color:#056b55;background:#056b55;color:#fff;font-weight:700}
+#bar [hidden]{display:none!important}
+#notice,#place{overflow-wrap:anywhere}
+#notice{font-weight:700}
+#notice:empty,#conflicts:empty{display:none}
+.conflict{margin:8px 0;padding:10px 12px;border:2px solid #b45309;border-radius:8px;background:#fff7e6;color:#17293a}
+.conflict button{margin:0 8px 4px 0}
+</style>
+<div id="bar">
+<p id="notice" role="alert">読み込んでいます。表示が変わらない場合は、ファイルをPCに保存してから Edge か Chrome で開いてください。</p>
+<section id="connect" hidden>
+<h1>共有フォルダにつなぐ</h1>
+<p>業務のデータは、全員が開ける Teams のチャネルのフォルダに保存します。全員が同じフォルダを選ぶと、同じ業務が見えます。</p>
+<ol>
+<li>Teams でチャネルの「ファイル」（または「共有」）を開き、「同期」または「OneDrive へのショートカットの追加」を選びます。</li>
+<li>エクスプローラーに、そのチャネルのフォルダが出るのを待ちます。</li>
+<li>下のボタンでそのフォルダを選び、編集を許可します。</li>
+</ol>
+<div class="row"><button type="button" class="main" id="reconnect" hidden></button><button type="button" class="main" id="pick">共有フォルダを選ぶ</button></div>
+</section>
+<div id="fresh" hidden><p>「<b id="fresh-name"></b>」には、まだかんりくんのデータがありません。最初の1人だけ「ここで始める」を選んでください。ほかの人が始めているはずなら、フォルダが違うか、同期が終わっていません。</p><button type="button" class="main" id="begin">ここで始める</button> <button type="button" id="other">別のフォルダを選ぶ</button></div>
+<div id="tools" hidden><label>あなた<select id="who"></select></label><button type="button" id="invite">人を追加</button><button type="button" id="change">フォルダを変える</button><span id="place"></span></div>
+<form id="join" hidden><label>名前<input id="name" type="text" maxlength="60" autocomplete="name" required></label><button class="main">登録</button><button type="button" id="cancel">やめる</button></form>
+<div id="conflicts" role="status"></div>
+</div>
+<div id="app"></div>

@@ -1,6 +1,6 @@
 // それぞれ1つのHTMLにまとめる。  node build.mjs
 //   dist/index.html      Claude のページとして公開する版
-//   dist/かんりくん.html  ファイルのまま配る版
+//   dist/かんりくん.html  ファイルのまま配り、Teams の共有フォルダに保存する版
 // esbuild は Teams 版のものを使う。先に ../teams で npm ci を実行する。
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -20,5 +20,5 @@ function build(entry, html, output) {
   console.log(`${output} を作成しました`)
 }
 build('src/main.ts', page, 'dist/index.html')
-build('src/local-main.ts', page.replace(/<meta name="claude:search".*\n/, '')
-  .replace('<div id="app"></div>', () => readFileSync('src/local.html', 'utf8').trim()), 'dist/かんりくん.html')
+build('src/shared-main.ts', page.replace(/<meta name="claude:search".*\n/, '')
+  .replace('<div id="app"></div>', () => readFileSync('src/shared.html', 'utf8').trim()), 'dist/かんりくん.html')
