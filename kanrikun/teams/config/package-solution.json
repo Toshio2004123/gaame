@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "かんりくん",
+    "id": "538731e6-df2a-4c73-8899-ad2f8e8010f9",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "業務の依頼・進捗・提出・確認を共有する専用画面"
+      },
+      "longDescription": {
+        "default": "同じサイトの Microsoft Lists「かんりくん」を使い、業務の一覧、担当者別の集計、カレンダー、期限通知を表示します。"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "かんりくん",
+        "description": "かんりくん Webパーツを追加します。",
+        "id": "09f5346e-e2cf-4f33-a0dc-a6a71420a0b3",
+        "version": "1.0.0.0"
+      }
+    ],
+    "skipFeatureDeployment": false
+  },
+  "paths": {
+    "zippedPackage": "solution/kanrikun.sppkg"
+  }
+}

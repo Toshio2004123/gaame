@@ -1,0 +1,81 @@
+かんりくん　新規・変更の通知（Power Automate・任意）
+
+この資料のフローは未構築・未試験です。管理担当者の承認を得てから作成し、本人宛てだけで試してください。
+通知には業務ID、状態、リンクだけを載せます。業務名、本文、添付は載せません。
+通知は遅れる、届かない、重複する可能性があります。最新の状態は専用画面で確認します。
+
+■ 共通の準備
+・リストの全項目を閲覧できる人だけを許可先にします。
+・式は操作の名前を参照します。下に書いた英字の名前に変えてから、次の操作を追加してください。
+・式は「式」タブに貼り付けます。先頭の = は付けません。
+・サイトの URL は https://会社名.sharepoint.com/sites/サイト名 の形に置き換えます。
+
+■ フロー1　新規
+1. トリガー　SharePoint「項目が作成されたとき」　リスト：かんりくん
+2. SharePoint「項目の取得」　名前：GetItem
+   ID　triggerOutputs()?['body/ID']
+3. データ操作「作成」　名前：Allowed
+   入力　[]
+   許可先は空から始めます。使うときは小文字で ["a@example.com","b@example.com"] のように書きます。
+4. データ操作「作成」　名前：Recipient
+   式　toLower(coalesce(outputs('GetItem')?['body/KrOwner/Email'],''))
+5. 条件　次の式が true と等しい
+   and(
+     equals(triggerOutputs()?['body/{VersionNumber}'],outputs('GetItem')?['body/{VersionNumber}']),
+     contains(createArray('未着手','進行中'),outputs('GetItem')?['body/KrStatus/Value']),
+     not(empty(outputs('Recipient'))),
+     contains(outputs('Allowed'),outputs('Recipient'))
+   )
+6. 「はい」の場合　Teams「チャットまたはチャネルでメッセージを投稿する」
+   投稿者：フロー ボット　投稿先：フロー ボットとチャットする　受信者：outputs('Recipient')
+   設定の再試行ポリシー：なし
+   メッセージの式
+   concat('かんりくん　新しい業務 #',string(outputs('GetItem')?['body/ID']),'　状態：',outputs('GetItem')?['body/KrStatus/Value'],'<br>',outputs('GetItem')?['body/{Link}'])
+
+■ フロー2　変更
+1. トリガー　SharePoint「項目が作成または変更されたとき」　リスト：かんりくん
+2. SharePoint「項目の取得」　名前：GetItem　ID はフロー1と同じ
+3. SharePoint「項目またはファイルの変更を取得する (プロパティのみ)」　名前：Changes
+   ID　　　triggerOutputs()?['body/ID']
+   開始　　triggerOutputs()?['body/{TriggerWindowStartToken}']
+   終了　　triggerOutputs()?['body/{TriggerWindowEndToken}']
+4. データ操作「作成」　名前：Allowed　フロー1と同じ許可先
+5. データ操作「作成」　名前：Recipient
+   式
+   toLower(coalesce(
+     if(and(equals(outputs('Changes')?['body/ColumnHasChanged/KrOwner'],true),
+            contains(createArray('未着手','進行中'),outputs('GetItem')?['body/KrStatus/Value'])),
+       outputs('GetItem')?['body/KrOwner/Email'],
+     if(contains(createArray('進行中','確認待ち'),outputs('GetItem')?['body/KrStatus/Value']),
+       outputs('GetItem')?['body/KrReviewer/Email'],
+     if(contains(createArray('差戻し','完了'),outputs('GetItem')?['body/KrStatus/Value']),
+       outputs('GetItem')?['body/KrOwner/Email'],
+       ''))),''))
+6. 条件　次の式が true と等しい
+   and(
+     not(equals(triggerOutputs()?['body/{VersionNumber}'],'1.0')),
+     equals(triggerOutputs()?['body/{VersionNumber}'],outputs('GetItem')?['body/{VersionNumber}']),
+     or(
+       equals(outputs('Changes')?['body/ColumnHasChanged/KrStatus'],true),
+       equals(outputs('Changes')?['body/ColumnHasChanged/KrProgress'],true),
+       equals(outputs('Changes')?['body/ColumnHasChanged/KrOwner'],true),
+       equals(outputs('Changes')?['body/ColumnHasChanged/KrReviewer'],true)
+     ),
+     not(empty(outputs('Recipient'))),
+     contains(outputs('Allowed'),outputs('Recipient'))
+   )
+7. 「はい」の場合　フロー1の6と同じ投稿。「新しい業務」を「更新された業務」に変えます。
+
+■ 宛先の一覧
+変更後の状態　　　　　　　　　　宛先
+未着手・進行中で担当者を変更　　新しい担当者
+その他の進行中、確認待ち　　　　確認者
+差戻し、完了　　　　　　　　　　担当者
+その他の未着手　　　　　　　　　送信しない
+
+■ 試験（受入試験 T13）
+1. 許可先が空のとき、誰にも届かない。
+2. 本人だけを許可し、依頼・変更・完了の宛先が上の表と一致する。
+3. CCだけの人と、許可先にない人には届かない。
+4. 続けて2回保存したとき、古い版の通知を送らない。
+5. 列の内部名が違う既存のリストでは、KrStatus などをその内部名に置き換えてから試す。

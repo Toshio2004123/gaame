@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "kanrikun-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/kanrikun/KanrikunWebPart.js",
+          "manifest": "./src/webparts/kanrikun/KanrikunWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {}
+}

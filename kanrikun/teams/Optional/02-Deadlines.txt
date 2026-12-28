@@ -1,0 +1,88 @@
+かんりくん　期限の通知（Power Automate・任意）
+
+この資料のフローは未構築・未試験です。管理担当者の承認を得てから作成し、本人宛てだけで試してください。
+期限の72時間前、24時間前、6時間前のうち、いま該当する1段階だけを対応中の人に送ります。
+期限を過ぎた後は送りません。過ぎた段階の追送もしません。
+
+■ 準備　「通知記録」リスト
+1. 同じサイトに空のリストを「通知記録」という名前で作ります。
+2. タイトル列の設定で「固有の値を適用」を「はい」にします。重複の防止に必要です。
+3. 選択肢の列を SendState という名前で追加します。選択肢は 予約、送信済、要確認。
+4. リストの閲覧者を、フローの管理者だけに制限します。
+
+■ フロー　期限
+1. トリガー「繰り返し」　間隔：15分
+   設定でコンカレンシー制御をオン、並列処理の次数を1にします。
+2. データ操作「作成」　名前：Allowed　入力　[]
+   許可先は空から始めます。使うときは小文字のメールアドレスの配列にします。
+3. SharePoint「複数の項目の取得」　名前：GetItems　リスト：かんりくん
+   設定で改ページをオン、しきい値を全件数より大きい値にします。上位の件数で絞り込みません。
+4. 「それぞれに適用する」　名前：Each　対象　outputs('GetItems')?['body/value']
+   設定でコンカレンシー制御をオン、並列処理の次数を1にします。以下はこの中に置きます。
+
+4-1. 作成　名前：Kind
+   if(equals(items('Each')?['KrStatus/Value'],'確認待ち'),'確認','提出')
+
+   KrStatus/Value が空になる環境では、この資料の ['列名/項目'] を ['列名']?['項目'] に読み替えます。
+
+4-2. 作成　名前：Due　　期限がない場合は、過去の日時として扱い送信しません。
+   coalesce(if(equals(outputs('Kind'),'確認'),items('Each')?['KrReviewDue'],items('Each')?['KrSubmitDue']),'2000-01-01T00:00:00Z')
+
+4-3. 作成　名前：Recipient
+   toLower(coalesce(if(equals(outputs('Kind'),'確認'),items('Each')?['KrReviewer/Email'],items('Each')?['KrOwner/Email']),''))
+
+4-4. 作成　名前：Left　　残り時間。1時間は 36000000000 です。
+   sub(ticks(outputs('Due')),ticks(utcNow()))
+
+4-5. 作成　名前：Stage
+   if(lessOrEquals(outputs('Left'),0),'',
+   if(lessOrEquals(outputs('Left'),216000000000),'6',
+   if(lessOrEquals(outputs('Left'),864000000000),'24',
+   if(lessOrEquals(outputs('Left'),2592000000000),'72',''))))
+
+4-6. 作成　名前：Key
+   concat(string(items('Each')?['ID']),'|',outputs('Kind'),'|',outputs('Due'),'|',outputs('Recipient'),'|',outputs('Stage'))
+
+4-7. 条件　名前：Target　次の式が true と等しい
+   and(
+     not(equals(items('Each')?['KrStatus/Value'],'完了')),
+     not(empty(outputs('Stage'))),
+     not(empty(outputs('Recipient'))),
+     contains(outputs('Allowed'),outputs('Recipient'))
+   )
+
+「はい」の中に次を置きます。
+
+4-8. SharePoint「複数の項目の取得」　名前：Sent　リスト：通知記録　上位：1
+   フィルター クエリ　Title eq '@{replace(outputs('Key'),'''','''''')}'
+4-9. SharePoint「項目の取得」　名前：Latest　リスト：かんりくん　ID　items('Each')?['ID']
+4-10. 条件　名前：Unsent　次の式が true と等しい
+   and(
+     empty(outputs('Sent')?['body/value']),
+     equals(items('Each')?['{VersionNumber}'],outputs('Latest')?['body/{VersionNumber}'])
+   )
+
+さらに「はい」の中に次を置きます。
+
+4-11. SharePoint「項目の作成」　名前：Reserve　リスト：通知記録
+   タイトル　outputs('Key')　　SendState　予約
+   設定の再試行ポリシー：なし。同じキーがあれば失敗し、次の投稿へ進みません。
+4-12. Teams「チャットまたはチャネルでメッセージを投稿する」　名前：Post
+   投稿者：フロー ボット　投稿先：フロー ボットとチャットする　受信者：outputs('Recipient')
+   設定の再試行ポリシー：なし
+   メッセージの式
+   concat('かんりくん　業務 #',string(items('Each')?['ID']),'　',outputs('Kind'),'期限まで',if(equals(outputs('Stage'),'72'),'3日',concat(outputs('Stage'),'時間')),'以内です。<br>',items('Each')?['{Link}'])
+4-13. SharePoint「項目の更新」　リスト：通知記録　ID　outputs('Reserve')?['body/ID']
+   タイトル　outputs('Key')　　SendState　送信済　　実行条件：Post が成功
+4-14. SharePoint「項目の更新」　4-13 と並列の分岐に置きます。
+   タイトル　outputs('Key')　　SendState　要確認　　実行条件：Post が失敗、またはタイムアウト
+
+■ 運用
+・「予約」のまま残った行と「要確認」の行は、自動では再送しません。管理者が相手に届いたか確認します。
+・期限や担当者を変えるとキーが変わるため、新しい内容で通知の対象になります。
+・異動や試行終了の際は、先にフローを止め、許可先から外します。
+
+■ 試験（受入試験 T14）
+1. 残り5時間の業務を作り、フローを同じ条件で2回実行する。6時間前の通知だけが1回届く。
+2. 期限を過ぎた業務、完了した業務、期限のない業務では届かない。
+3. 許可先が空のときは誰にも届かず、「通知記録」に行ができない。
