@@ -45,12 +45,22 @@ const query: URLSearchParams = new URLSearchParams(location.search);
 Object.assign(window, { kanri: { fake, mount, seed } });
 if (!query.has('bare')) {
   if (!query.has('setup')) seed();
-  mount(document.getElementById('app')!, Number(query.get('user')) || 1);
+  const element: HTMLElement = document.getElementById('app')!;
+  const select: HTMLSelectElement = document.getElementById('user') as HTMLSelectElement;
+  const roles: string[] = ['担当者', '確認者', '', ''];
+  PEOPLE.forEach((one, index) => select.append(new Option(one.name + (roles[index] && `（備品リストの${roles[index]}）`), String(one.id))));
+  select.value = String(Number(query.get('user')) || 1);
+  document.getElementById('demo')!.hidden = false;
+  let app: KanrikunApp = mount(element, Number(select.value));
+  // 同じデータのまま、別の利用者の画面に切り替える。
+  select.addEventListener('change', () => {
+    app.dispose();
+    app = mount(element, Number(select.value));
+  });
   // 項目フォームは Lists の画面なので、プレビューでは開けない。
   document.addEventListener('click', event => {
-    const link: HTMLAnchorElement | null = (event.target as Element).closest('a');
-    if (!link) return;
+    if (!(event.target as Element).closest('a')) return;
     event.preventDefault();
-    window.alert('会社の環境では、Lists の画面が別のタブで開きます。');
+    (document.getElementById('note-dialog') as HTMLDialogElement).showModal();
   });
 }

@@ -2,8 +2,23 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>かんりくん　プレビュー（架空データ）</title>
-<style>body{margin:0;background:#eef1f4}#app{max-width:1280px;margin:0 auto}</style>
+<title>かんりくん　お試し版（架空データ）</title>
+<meta name="claude:search" content="業務の依頼、進捗、提出、確認を試せる管理画面のお試し版。架空の業務を一覧、担当者別、カレンダーで見て、担当者と確認者を切り替えながら提出から完了まで操作する。タスク管理、進捗管理のデモ。">
+<style>
+body{margin:0;background:#eef1f4;color:#17293a;font-family:"Segoe UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif}
+#app,#demo{max-width:1280px;margin:0 auto}
+#demo{box-sizing:border-box;padding:12px;font-size:14px;line-height:1.6}
+#demo p{margin:0 0 8px}
+#demo label{font-weight:700}
+#demo select{min-height:44px;max-width:100%;margin-left:6px;padding:4px 8px;border:1px solid #9aabb9;border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:16px}
+#note-dialog{max-width:320px;padding:20px;border:0;border-radius:12px;line-height:1.6}
+#note-dialog button{min-height:44px;padding:8px 20px;border:0;border-radius:8px;background:#056b57;color:#fff;font:inherit}
+</style>
+<div id="demo" hidden>
+<p>お試し版です。業務と氏名は架空で、操作した内容は保存されず、ページを開き直すと元に戻ります。</p>
+<label>操作する人<select id="user"></select></label>
+</div>
 <div id="app"></div>
+<dialog id="note-dialog"><form method="dialog"><p>会社の環境では、ここで Microsoft Lists の画面が開きます。お試し版では開けません。</p><button>閉じる</button></form></dialog>
 <script src="main.js"></script>
 </html>
